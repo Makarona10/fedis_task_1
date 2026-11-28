@@ -39,12 +39,7 @@ export class FilterResourcesAdminDTO extends GetAllResourcesAdminDTO {
   canReserve: boolean;
 }
 
-export class CreateResourceDTO {
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(16)
-  name: string;
-
+export class UpdateResourceDTO {
   @IsNumber()
   @IsNotEmpty()
   capacity: number;
@@ -61,4 +56,11 @@ export class CreateResourceDTO {
 
   @IsNotEmpty()
   operatingHours: OperatingHours;
+}
+
+export class CreateResourceDTO extends UpdateResourceDTO {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(16)
+  name: string;
 }

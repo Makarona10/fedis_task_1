@@ -17,7 +17,7 @@ export interface OperatingHours {
 
 @Schema({ timestamps: true })
 export class Resource {
-  @Prop({ required: true, maxLength: 16, unique: true })
+  @Prop({ required: true, maxLength: 16, unique: true, index: true })
   name: string;
 
   @Prop({ trim: true, maxLength: 1024 })
@@ -31,24 +31,26 @@ export class Resource {
   })
   type: ResourceType;
 
-  @Prop({ required: true, min: 1 })
+  @Prop({ type: Number, required: true, min: 1 })
   capacity: number;
 
   @Prop({
     type: {
       openTime: String,
       closeTime: String,
-    }, required: true
+    },
+    required: true,
   })
   operatingHours: OperatingHours;
 
   @Prop({ type: Boolean, default: true, index: true })
   canReserve: boolean;
 
+  @Prop({ type: Boolean, default: false, index: true, select: false })
+  deleted: boolean;
+
   createdAt: Date;
   updatedAt: Date;
 }
 
 export const ResourceSchema = SchemaFactory.createForClass(Resource);
-
-ResourceSchema.index({ name: 'text', type: 1 });

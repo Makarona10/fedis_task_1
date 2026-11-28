@@ -37,7 +37,7 @@ export class User {
   @Prop({ type: Boolean, default: true, index: true })
   isActive: boolean;
 
-  @Prop({ type: Array<String> })
+  @Prop({ type: [String] })
   refreshTokens: string[];
 
   createdAt: Date;
