@@ -2,16 +2,23 @@ import { Module } from '@nestjs/common';
 import { DatabaseModule } from '../database/database.module';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Reservation, ReservationSchema } from './schemas/reservation.schema';
+import {
+  Resource,
+  ResourceSchema,
+} from 'src/resources/schemas/resource.schema';
+import { ReservationsController } from './reservations.controller';
+import { ReservationsService } from './reservations.service';
 
 @Module({
   imports: [
     DatabaseModule,
     MongooseModule.forFeature([
       { name: Reservation.name, schema: ReservationSchema },
+      { name: Resource.name, schema: ResourceSchema },
     ]),
   ],
-  controllers: [],
-  providers: [],
+  controllers: [ReservationsController],
+  providers: [ReservationsService],
   exports: [],
 })
 export class ReservationsModule {}

@@ -8,6 +8,9 @@ import { ResourcesModule } from './resources/resources.module';
 import { ReservationsModule } from './reservations/reservations.module';
 import { ResourcesService } from './resources/resources.service';
 import { AuthModule } from './auth/auth.module';
+import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
+import { APP_GUARD } from '@nestjs/core';
+import { IsUserActiveGuard } from './auth/guards/is-user-active.guard';
 
 @Module({
   imports: [
@@ -22,6 +25,17 @@ import { AuthModule } from './auth/auth.module';
     ReservationsModule,
   ],
   controllers: [AppController],
-  providers: [AppService, ResourcesService],
+  providers: [
+    AppService,
+    ResourcesService,
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: IsUserActiveGuard,
+    },
+  ],
 })
-export class AppModule { }
+export class AppModule {}

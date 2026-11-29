@@ -17,10 +17,8 @@ import {
   GetAllResourcesAdminDTO,
   UpdateResourceDTO,
 } from './dto/resources-admin.dto';
-import { IsUserActiveGuard } from 'src/auth/guards/is-user-active.guard';
-import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 
-@UseGuards(JwtAuthGuard, AdminGuard, IsUserActiveGuard)
+@UseGuards(AdminGuard)
 @Controller('resources/admin')
 export class ResourcesControllerAdmin {
   constructor(private readonly resourcesService: ResourcesService) {}

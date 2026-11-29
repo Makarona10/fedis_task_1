@@ -6,6 +6,7 @@ import { ResourcesService } from './resources.service';
 import { ResourcesController } from './resources.controller';
 import { ResourcesControllerAdmin } from './resources.admin.controller';
 import { UsersModule } from 'src/users/users.module';
+import { ReservationsModule } from 'src/reservations/reservations.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { UsersModule } from 'src/users/users.module';
       { name: Resource.name, schema: ResourceSchema },
     ]),
     UsersModule,
+    ReservationsModule,
   ],
   controllers: [ResourcesController, ResourcesControllerAdmin],
   providers: [ResourcesService],

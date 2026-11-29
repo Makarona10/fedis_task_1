@@ -39,6 +39,25 @@ export class FilterResourcesAdminDTO extends GetAllResourcesAdminDTO {
   canReserve: boolean;
 }
 
+export class FilterResourcesDTO extends GetAllResourcesAdminDTO {
+  @IsOptional()
+  @IsBoolean()
+  canReserve?: boolean;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(1)
+  capacity?: number;
+
+  @IsOptional()
+  @IsString()
+  openTime?: string;
+
+  @IsOptional()
+  @IsString()
+  closeTime?: string;
+}
+
 export class UpdateResourceDTO {
   @IsNumber()
   @IsNotEmpty()
