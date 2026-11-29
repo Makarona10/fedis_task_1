@@ -1,16 +1,20 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import {
   Reservation,
   ReservationDocument,
   RESERVATION_STATUS,
 } from './schemas/reservation.schema';
-import {
-  Resource,
-  ResourceDocument,
-} from 'src/resources/schemas/resource.schema';
 import { Model } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
-import { FilterReservationsDTO } from './dto/reservations.dto';
+import {
+  FilterReservationsDTO,
+  FilterReservationsByDateDTO,
+} from './dto/reservations.dto';
+import { isDurationValid } from 'src/common/helpers';
 
 @Injectable()
 export class ReservationsService {
@@ -19,8 +23,6 @@ export class ReservationsService {
   constructor(
     @InjectModel(Reservation.name)
     private readonly reservationModel: Model<ReservationDocument>,
-    @InjectModel(Resource.name)
-    private readonly resourceModel: Model<ResourceDocument>,
   ) {}
 
   async getAllReservations(page: number = 1) {
@@ -78,6 +80,34 @@ export class ReservationsService {
     if (filters.status) {
       query.status = filters.status;
     }
+    const [reservations, total] = await Promise.all([
+      this.reservationModel
+        .find(query)
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * this.ITEMS_PER_PAGE)
+        .limit(this.ITEMS_PER_PAGE),
+      this.reservationModel.countDocuments(query),
+    ]);
+    const totalPages = Math.ceil(total / this.ITEMS_PER_PAGE);
+    return {
+      data: reservations,
+      meta: { pages: totalPages, page, total },
+    };
+  }
+
+  async filterReservationsByDate(filters: FilterReservationsByDateDTO) {
+    const isTimeValid = isDurationValid(filters.startTime, filters.endTime);
+    if (!isTimeValid) throw new BadRequestException('Invalid time range');
+    const page = filters.page || 1;
+    const query: Record<string, any> = {};
+
+    if (filters.startTime) {
+      query.startTime = { $gte: filters.startTime };
+    }
+    if (filters.endTime) {
+      query.endTime = { $lte: filters.endTime };
+    }
+
     const [reservations, total] = await Promise.all([
       this.reservationModel
         .find(query)

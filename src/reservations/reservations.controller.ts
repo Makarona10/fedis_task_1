@@ -10,10 +10,12 @@ import {
 import { ReservationsService } from './reservations.service';
 import { resObj } from 'src/common/helpers';
 import { AdminGuard } from 'src/auth/guards/admin.guard';
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { Request } from 'express';
 import {
   GetAllReservationsDTO,
   FilterReservationsDTO,
+  FilterReservationsByDateDTO,
 } from './dto/reservations.dto';
 
 @Controller('reservations')
@@ -51,6 +53,20 @@ export class ReservationsController {
     const reservations =
       await this.reservationsService.filterReservationsByStatus(filters);
     return resObj(200, 'Reservations filtered successfully', reservations);
+  }
+
+  @Get('filter-by-date')
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  async filterReservationsByDate(
+    @Query() filters: FilterReservationsByDateDTO,
+  ) {
+    const reservations =
+      await this.reservationsService.filterReservationsByDate(filters);
+    return resObj(
+      200,
+      'Reservations filtered by date successfully',
+      reservations,
+    );
   }
 
   @Get(':id')

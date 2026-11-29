@@ -10,7 +10,19 @@ export class GetAllReservationsDTO {
   page: number = 1;
 }
 
-export class UpdateReservationDTO {
+export class FilterReservationsDTO {
+  @IsOptional()
+  @IsEnum(RESERVATION_STATUS)
+  status: RESERVATION_STATUS;
+
+  @IsNumber()
+  @Min(1)
+  @IsOptional()
+  @Transform(({ value }) => (value ? Number(value) : 1))
+  page: number = 1;
+}
+
+export class FilterReservationsByDateDTO {
   @IsString()
   @IsOptional()
   startTime?: string;
@@ -18,16 +30,6 @@ export class UpdateReservationDTO {
   @IsString()
   @IsOptional()
   endTime?: string;
-
-  @IsOptional()
-  @Transform(({ value }) => (value ? new Date(value) : value))
-  date?: Date;
-}
-
-export class FilterReservationsDTO {
-  @IsOptional()
-  @IsEnum(RESERVATION_STATUS)
-  status: RESERVATION_STATUS;
 
   @IsNumber()
   @Min(1)
