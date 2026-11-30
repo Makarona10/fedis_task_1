@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsNumber, Min, IsEnum } from 'class-validator';
+import { IsString, IsOptional, IsNumber, Min, IsEnum, IsNotEmpty } from 'class-validator';
 import { Transform } from 'class-transformer';
 import { RESERVATION_STATUS } from '../schemas/reservation.schema';
 
@@ -36,4 +36,22 @@ export class FilterReservationsByDateDTO {
   @IsOptional()
   @Transform(({ value }) => (value ? Number(value) : 1))
   page: number = 1;
+}
+
+export class CreateReservationDTO {
+  @IsString()
+  @IsNotEmpty()
+  resourceId: string;
+
+  @IsString()
+  @IsNotEmpty()
+  day: string;
+
+  @IsString()
+  @IsNotEmpty()
+  from: string;
+
+  @IsString()
+  @IsNotEmpty()
+  to: string;
 }

@@ -13,8 +13,10 @@ import { InjectModel } from '@nestjs/mongoose';
 import {
   FilterReservationsDTO,
   FilterReservationsByDateDTO,
+  CreateReservationDTO,
 } from './dto/reservations.dto';
-import { isDurationValid } from 'src/common/helpers';
+import { isDatePast, isDateValid, isDurationValid } from 'src/common/helpers';
+import { ResourcesService } from 'src/resources/resources.service';
 
 @Injectable()
 export class ReservationsService {
@@ -23,7 +25,36 @@ export class ReservationsService {
   constructor(
     @InjectModel(Reservation.name)
     private readonly reservationModel: Model<ReservationDocument>,
+    private readonly resourcesService: ResourcesService,
   ) {}
+
+  async createReservation(userId: string, body: CreateReservationDTO) {
+    const { day, from, to, resourceId } = body;
+    if (!isDurationValid(from, to))
+      throw new BadRequestException('Please enter a valid timezone');
+    if (isDatePast(day))
+      throw new BadRequestException('Please enter a valid date');
+    const isSlotAvailable = (
+      await this.resourcesService.checkSlotAvailability(
+        resourceId,
+        day,
+        from,
+        to,
+      )
+    ).available;
+    if (!isSlotAvailable)
+      throw new BadRequestException('This slot is fully reserved');
+
+    const reservation = await this.reservationModel.create({
+      user: userId,
+      startTime: from,
+      endTime: to,
+      resource: resourceId,
+      date: day,
+    });
+
+    return reservation;
+  }
 
   async getAllReservations(page: number = 1) {
     const [reservations, total] = await Promise.all([

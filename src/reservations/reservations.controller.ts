@@ -1,8 +1,10 @@
 import {
+  Body,
   Controller,
   Get,
   Param,
   Patch,
+  Post,
   Query,
   Req,
   UseGuards,
@@ -16,7 +18,9 @@ import {
   GetAllReservationsDTO,
   FilterReservationsDTO,
   FilterReservationsByDateDTO,
+  CreateReservationDTO,
 } from './dto/reservations.dto';
+import { Payload } from 'src/auth/interfaces/payload.interface';
 
 @Controller('reservations')
 export class ReservationsController {
@@ -69,14 +73,7 @@ export class ReservationsController {
     );
   }
 
-  @Get(':id')
-  async getReservationDetails(@Param('id') id: string) {
-    const reservation =
-      await this.reservationsService.getReservationDetails(id);
-    return resObj(200, 'Reservation retrieved successfully', reservation);
-  }
-
-  @Patch(':id/cancel')
+  @Patch('cancel/:id')
   async cancelReservation(
     @Param('id') id: string,
     @Req() req: Request & { user: { id: string } },
@@ -86,5 +83,25 @@ export class ReservationsController {
       req.user.id,
     );
     return resObj(200, 'Reservation cancelled successfully', reservation);
+  }
+
+  @Post()
+  async createReservation(
+    @Req() request: Request,
+    @Body() body: CreateReservationDTO,
+  ) {
+    const user = request.user as Payload;
+    const reservation = await this.reservationsService.createReservation(
+      user.id,
+      body,
+    );
+    return resObj(201, 'Slot has been reserved successfully', reservation);
+  }
+
+  @Get(':id')
+  async getReservationDetails(@Param('id') id: string) {
+    const reservation =
+      await this.reservationsService.getReservationDetails(id);
+    return resObj(200, 'Reservation retrieved successfully', reservation);
   }
 }

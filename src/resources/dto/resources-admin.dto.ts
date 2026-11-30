@@ -83,3 +83,31 @@ export class CreateResourceDTO extends UpdateResourceDTO {
   @MaxLength(16)
   name: string;
 }
+
+export class CheckAvailabilityDTO {
+  @IsString()
+  @IsNotEmpty()
+  resourceId: string;
+
+  @IsString()
+  @IsNotEmpty()
+  day: string;
+}
+
+export class CheckSlotAvailabilityDTO {
+  @IsString()
+  @IsNotEmpty()
+  from: string;
+
+  @IsString()
+  @IsNotEmpty()
+  to: string;
+
+  @IsString()
+  @IsNotEmpty()
+  resourceId: string;
+
+  @IsString()
+  @IsNotEmpty()
+  day: string;
+}

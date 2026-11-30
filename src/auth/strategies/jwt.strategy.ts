@@ -12,7 +12,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: readFileSync(path.join(process.cwd(), 'keys/public.key')),
+      secretOrKey: readFileSync(path.join(process.cwd(), 'keys/public.pem')),
       algorithms: ['RS256'],
     });
   }

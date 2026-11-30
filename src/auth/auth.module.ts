@@ -17,8 +17,14 @@ import * as path from 'path';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        privateKey: readFileSync(path.join(process.cwd(), 'keys/private.key')),
-        publicKey: readFileSync(path.join(process.cwd(), 'keys/public.key')),
+        privateKey: readFileSync(
+          path.join(process.cwd(), 'keys/private_rsa.pem'),
+          'utf-8',
+        ),
+        publicKey: readFileSync(
+          path.join(process.cwd(), 'keys/public.pem'),
+          'utf-8',
+        ),
         signOptions: {
           algorithm: 'RS256',
           expiresIn: configService.get<string>('JWT_ACCESS_EXPIRATION', '15m'),

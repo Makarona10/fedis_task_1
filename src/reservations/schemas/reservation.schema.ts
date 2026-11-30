@@ -23,8 +23,8 @@ export class Reservation {
   @Prop({ required: true, type: MongooseSchema.Types.String })
   endTime: string;
 
-  @Prop({ type: Date, required: true })
-  date: Date;
+  @Prop({ type: String, required: true })
+  date: string;
 
   @Prop({
     type: String,

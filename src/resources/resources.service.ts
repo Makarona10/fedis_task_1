@@ -12,16 +12,17 @@ import {
   GetAllResourcesAdminDTO,
   UpdateResourceDTO,
 } from './dto/resources-admin.dto';
-import { isDurationValid } from 'src/common/helpers';
+import { isDatePast, isDurationValid } from 'src/common/helpers';
 import {
   Reservation,
+  RESERVATION_STATUS,
   ReservationDocument,
 } from 'src/reservations/schemas/reservation.schema';
 
-// interface AvailableSlots {
-//   from: string;
-//   to: string;
-// }
+interface AvailableSlot {
+  from: string;
+  to: string;
+}
 
 @Injectable()
 export class ResourcesService {
@@ -45,7 +46,7 @@ export class ResourcesService {
   }
 
   async getResource(id: string) {
-    const resource = await this.resourceModel.findOne({
+    const resource = await this.resourceModel.findById({
       _id: id,
       deleted: false,
     });
@@ -138,47 +139,88 @@ export class ResourcesService {
     };
   }
 
-  // async checkAvailability(resourceId: string, day: string) {
-  //   const resource = await this.getResource(resourceId);
-  //   if (!resource) return new BadRequestException("Resource doesn't exist");
-  //   const currentDay = new Date().toISOString().slice(0, 10);
-  //   if (currentDay > day)
-  //     throw new BadRequestException('Please enter a valid date');
-  //   if (!resource.canReserve) return null;
-  //   const dayReservations = await this.reservationModel
-  //     .find({
-  //       resource: resourceId,
-  //       date: new Date(day),
-  //     })
-  //     .sort({ startTime: 'asc' });
-  //   if (dayReservations.length === 0)
-  //     return [
-  //       {
-  //         from: resource.operatingHours.openTime,
-  //         to: resource.operatingHours.closeTime,
-  //       },
-  //     ];
-  //   let startTime: string = resource.operatingHours.openTime;
-  //   const availableSlots: AvailableSlots[] = [];
-  //   for (const reservation of dayReservations) {
-  //     const reservationsCount = dayReservations.filter(
-  //       (r) =>
-  //         r.startTime === reservation.startTime &&
-  //         r.endTime === reservation.endTime,
-  //     ).length;
+  async checkAvailability(resourceId: string, day: string) {
+    const resource = await this.getResource(resourceId);
+    if (!resource) return new BadRequestException("Resource doesn't exist");
+    if (isDatePast(day))
+      throw new BadRequestException('Please enter a valid date');
+    if (!resource.canReserve) return null;
+    const dayReservations = await this.reservationModel
+      .find({
+        resource: resourceId,
+        date: day,
+        status: RESERVATION_STATUS.CONFIRMED,
+      })
+      .sort({ startTime: 'asc' });
+    if (dayReservations.length === 0)
+      return [
+        {
+          from: resource.operatingHours.openTime,
+          to: resource.operatingHours.closeTime,
+        },
+      ];
+    let startTime: string | null = resource.operatingHours.openTime;
+    const timeZone = [startTime, this.increaseTime30Minutes(startTime)];
+    startTime = null;
+    const availableSlots: AvailableSlot[] = [];
+    while (true) {
+      const reservationsMatching = dayReservations.filter(
+        (r) => r.startTime <= timeZone[0] && r.endTime >= timeZone[1],
+      );
+      if (reservationsMatching.length >= resource.capacity) {
+        if (startTime && startTime !== timeZone[0]) {
+          availableSlots.push({ from: startTime, to: timeZone[0] });
+          startTime = null;
+        }
+      } else {
+        if (!startTime) {
+          startTime = timeZone[0];
+        }
+      }
+      timeZone[0] = this.increaseTime30Minutes(timeZone[0]);
+      timeZone[1] = this.increaseTime30Minutes(timeZone[1]);
+      if (timeZone[0] == resource.operatingHours.closeTime) break;
+    }
+    availableSlots.push({
+      from: startTime,
+      to: resource.operatingHours.closeTime,
+    });
+    return availableSlots;
+  }
 
-  //     if (reservationsCount >= resource.capacity) {
-  //       if (reservation.startTime !== startTime)
-  //         availableSlots.push({ from: startTime, to: reservation.startTime });
-  //       startTime = reservation.endTime;
-  //     }
-  //   }
-  //   availableSlots.push({
-  //     from: startTime,
-  //     to: resource.operatingHours.closeTime,
-  //   });
-  //   return availableSlots;
-  // }
+  async checkSlotAvailability(
+    resourceId: string,
+    day: string,
+    from: string,
+    to: string,
+  ) {
+    if (!isDurationValid(from, to))
+      throw new BadRequestException('Please enter a valid timezone');
+    const resource = await this.getResource(resourceId);
+    if (!resource) throw new BadRequestException("Resource doesn't exist");
+    if (
+      from < resource.operatingHours.openTime ||
+      to > resource.operatingHours.closeTime
+    )
+      throw new BadRequestException('Timezone is out of operating hours range');
+    if (isDatePast(day))
+      throw new BadRequestException('Please enter a valid date');
+    if (!resource.canReserve) return null;
+    const dayReservations = await this.reservationModel
+      .find({
+        resource: resourceId,
+        date: day,
+        startTime: { $gte: from },
+        endTime: { $lte: to },
+        status: RESERVATION_STATUS.CONFIRMED,
+      })
+      .sort({ startTime: 'asc' });
+
+    console.log(dayReservations);
+    const isSlotAvailable = dayReservations.length >= 12 ? false : true;
+
+    return { available: isSlotAvailable };
+  }
 
   async filterResources(filters: FilterResourcesDTO) {
     const page = filters.page || 1;

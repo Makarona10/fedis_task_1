@@ -8,6 +8,7 @@ import {
 } from 'src/resources/schemas/resource.schema';
 import { ReservationsController } from './reservations.controller';
 import { ReservationsService } from './reservations.service';
+import { ResourcesService } from 'src/resources/resources.service';
 
 @Module({
   imports: [
@@ -18,7 +19,7 @@ import { ReservationsService } from './reservations.service';
     ]),
   ],
   controllers: [ReservationsController],
-  providers: [ReservationsService],
+  providers: [ReservationsService, ResourcesService],
   exports: [
     MongooseModule.forFeature([
       { name: Reservation.name, schema: ReservationSchema },

@@ -45,7 +45,6 @@ export class AuthService {
       access_token: await this.jwtService.signAsync(payload),
       refresh_token: await this.jwtService.signAsync(payload, {
         expiresIn: +process.env.JWT_REFRESH_EXPIRATION,
-        secret: process.env.JWT_REFRESH_SECRET,
       }),
     };
   }
@@ -128,9 +127,7 @@ export class AuthService {
 
   async decodeToken(token: string): Promise<any> {
     try {
-      const payload = await this.jwtService.verifyAsync(token, {
-        secret: process.env.JWT_REFRESH_SECRET,
-      });
+      const payload = await this.jwtService.verifyAsync(token);
       return payload;
     } catch (error) {
       throw new UnauthorizedException('Invalid token');
