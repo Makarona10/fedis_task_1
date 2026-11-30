@@ -1,4 +1,10 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  NotImplementedException,
+  Param,
+  Query,
+} from '@nestjs/common';
 import { ResourcesService } from './resources.service';
 import { resObj } from 'src/common/helpers';
 import { FilterResourcesDTO } from './dto/resources-admin.dto';
@@ -27,16 +33,17 @@ export class ResourcesController {
     @Query('resourceId') resourceId: string,
     @Query('day') day: string,
   ) {
-    const result = await this.resourcesService.checkAvailability(
-      resourceId,
-      new Date(day).toISOString().slice(0, 10),
-    );
+    throw new NotImplementedException('Would be implemented today');
+    // const result = await this.resourcesService.checkAvailability(
+    //   resourceId,
+    //   new Date(day).toISOString().slice(0, 10),
+    // );
 
-    return resObj(
-      200,
-      'Resources available slots retrieved successfully',
-      result,
-    );
+    // return resObj(
+    //   200,
+    //   'Resources available slots retrieved successfully',
+    //   result,
+    // );
   }
 
   @Get('filter')

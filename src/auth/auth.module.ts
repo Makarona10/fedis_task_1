@@ -7,6 +7,8 @@ import { JwtModule } from '@nestjs/jwt';
 import { LocalStrategy } from './strategies/local.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { readFileSync } from 'node:fs';
+import * as path from 'path';
 
 @Module({
   imports: [
@@ -15,9 +17,11 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
-        secret: configService.get<string>('JWT_ACCESS_SECRET'),
+        privateKey: readFileSync(path.join(process.cwd(), 'keys/private.key')),
+        publicKey: readFileSync(path.join(process.cwd(), 'keys/public.key')),
         signOptions: {
-          expiresIn: configService.get<string>('JWT_ACCESS_EXPIRATION', '24d'),
+          algorithm: 'RS256',
+          expiresIn: configService.get<string>('JWT_ACCESS_EXPIRATION', '15m'),
         },
       }),
     }),

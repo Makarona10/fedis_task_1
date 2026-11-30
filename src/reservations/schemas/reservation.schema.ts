@@ -27,7 +27,7 @@ export class Reservation {
   date: Date;
 
   @Prop({
-    type: RESERVATION_STATUS,
+    type: String,
     default: RESERVATION_STATUS.CONFIRMED,
   })
   status: RESERVATION_STATUS;

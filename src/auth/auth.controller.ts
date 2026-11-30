@@ -14,7 +14,9 @@ import { AuthService } from './auth.service';
 import { Request, Response } from 'express';
 import { Payload } from './interfaces/payload.interface';
 import { LocalAuthGuard } from './guards/jwt-local.guard';
+import { Public } from 'src/common/decorators/public.decorator';
 
+@Public()
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}

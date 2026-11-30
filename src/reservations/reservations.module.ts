@@ -19,6 +19,10 @@ import { ReservationsService } from './reservations.service';
   ],
   controllers: [ReservationsController],
   providers: [ReservationsService],
-  exports: [],
+  exports: [
+    MongooseModule.forFeature([
+      { name: Reservation.name, schema: ReservationSchema },
+    ]),
+  ],
 })
 export class ReservationsModule {}
