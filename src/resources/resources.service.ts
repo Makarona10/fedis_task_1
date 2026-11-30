@@ -13,7 +13,10 @@ import {
   UpdateResourceDTO,
 } from './dto/resources-admin.dto';
 import { isDurationValid } from 'src/common/helpers';
-import { ReservationDocument } from 'src/reservations/schemas/reservation.schema';
+import {
+  Reservation,
+  ReservationDocument,
+} from 'src/reservations/schemas/reservation.schema';
 
 // interface AvailableSlots {
 //   from: string;
@@ -25,6 +28,7 @@ export class ResourcesService {
   constructor(
     @InjectModel(Resource.name)
     private readonly resourceModel: Model<ResourceDocument>,
+    @InjectModel(Reservation.name)
     private readonly reservationModel: Model<ReservationDocument>,
   ) {}
 
