@@ -15,7 +15,7 @@ import {
   FilterReservationsByDateDTO,
   CreateReservationDTO,
 } from './dto/reservations.dto';
-import { isDatePast, isDateValid, isDurationValid } from 'src/common/helpers';
+import { isDatePast, isDurationValid } from 'src/common/helpers';
 import { ResourcesService } from 'src/resources/resources.service';
 
 @Injectable()
