@@ -9,11 +9,14 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto';
+import { AcceptAdminDTO } from './dto/register.dto';
 import { resObj } from 'src/common/helpers';
 import { AuthService } from './auth.service';
+import { UsersService } from 'src/users/users.service';
 import { Request, Response } from 'express';
 import { Payload } from './interfaces/payload.interface';
 import { LocalAuthGuard } from './guards/jwt-local.guard';
+import { AdminGuard } from './guards/admin.guard';
 import { Public } from 'src/common/decorators/public.decorator';
 import {
   ApiTags,
@@ -24,10 +27,10 @@ import {
 } from '@nestjs/swagger';
 
 class LoginResponseDto {
-  @ApiProperty({ example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' })
+  @ApiProperty()
   access_token: string;
 
-  @ApiProperty({ example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' })
+  @ApiProperty()
   refresh_token: string;
 }
 
@@ -35,7 +38,10 @@ class LoginResponseDto {
 @Public()
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly usersService: UsersService,
+  ) {}
 
   @Post('register')
   @ApiOperation({
@@ -68,11 +74,8 @@ export class AuthController {
   }
 
   @Post('admin/register')
-  @ApiOperation({
-    summary: 'Register a new admin',
-    description: 'Creates a new admin account (restricted)',
-  })
-  @ApiBody({ type: RegisterDto, description: 'Admin registration data' })
+  @ApiOperation({ summary: 'Register a new admin' })
+  @ApiBody({ type: RegisterDto })
   @ApiResponse({
     status: 201,
     description: 'Admin registered successfully',
@@ -89,7 +92,7 @@ export class AuthController {
     description: 'Bad request - validation failed',
   })
   @ApiResponse({
-    status: 409,
+    status: 400,
     description: 'Email already exists',
   })
   async adminRegister(@Body() body: RegisterDto) {
@@ -100,19 +103,13 @@ export class AuthController {
   @Post('login')
   @UseGuards(LocalAuthGuard)
   @HttpCode(200)
-  @ApiOperation({
-    summary: 'User login',
-    description: 'Authenticates a user and returns access and refresh tokens',
-  })
+  @ApiOperation({ summary: 'User login' })
   @ApiResponse({
     status: 200,
     description: 'Login successful',
     type: LoginResponseDto,
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized - invalid credentials',
-  })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async login(
     @Req() req: Request & { user: Payload },
     @Res({ passthrough: true }) res: Response,
@@ -124,19 +121,13 @@ export class AuthController {
   @Post('admin/login')
   @UseGuards(LocalAuthGuard)
   @HttpCode(200)
-  @ApiOperation({
-    summary: 'Admin login',
-    description: 'Authenticates an admin and returns access and refresh tokens',
-  })
+  @ApiOperation({ summary: 'Admin login' })
   @ApiResponse({
     status: 200,
     description: 'Login successful',
     type: LoginResponseDto,
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized - invalid credentials',
-  })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async adminLogin(
     @Req() req: Request & { user: Payload },
     @Res({ passthrough: true }) res: Response,
@@ -146,19 +137,13 @@ export class AuthController {
   }
 
   @Post('refresh')
-  @ApiOperation({
-    summary: 'Refresh access token',
-    description: 'Obtains a new access token using the refresh token cookie',
-  })
+  @ApiOperation({ summary: 'Creates a new refresh access token' })
   @ApiResponse({
     status: 200,
     description: 'Token refreshed successfully',
     type: LoginResponseDto,
   })
-  @ApiResponse({
-    status: 401,
-    description: 'Unauthorized - invalid or missing refresh token',
-  })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
   async refreshToken(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
@@ -171,5 +156,18 @@ export class AuthController {
     if (!isValid) throw new UnauthorizedException('Invalid refresh token');
 
     return this.authService.login(user, res);
+  }
+
+  @Post('accept-admin')
+  @UseGuards(AdminGuard)
+  @ApiOperation({ summary: 'Accept an admin' })
+  @ApiBody({ type: AcceptAdminDTO })
+  @ApiResponse({ status: 200, description: 'Admin accepted successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 403, description: 'Access Denied' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  async acceptAdmin(@Body() body: AcceptAdminDTO) {
+    await this.usersService.acceptAdmin(body.email);
+    return resObj(200, 'Admin accepted successfully');
   }
 }

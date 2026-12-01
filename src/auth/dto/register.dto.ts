@@ -54,3 +54,13 @@ export class RegisterDto {
   })
   password: string;
 }
+
+export class AcceptAdminDTO {
+  @ApiProperty({
+    description: 'Email of the admin',
+    example: 'admin@domain.com',
+  })
+  @IsEmail()
+  @IsNotEmpty()
+  email: string;
+}

@@ -1,5 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { User, UserDocument } from './schemas/user.schema';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { User, UserDocument, UserRole } from './schemas/user.schema';
 import { Model } from 'mongoose';
 import { InjectModel } from '@nestjs/mongoose';
 import { UpdateUserProfileDTO } from './dto/users.dto';
@@ -62,6 +66,15 @@ export class UsersService {
   async toggleUserStatus(id: string, isActive: boolean) {
     const user = await this.userModel.updateOne({ _id: id }, { isActive });
     if (!user.matchedCount) throw new NotFoundException('User not found');
+    return user;
+  }
+
+  async acceptAdmin(email: string) {
+    const user = await this.userModel.findOne({ email: email.toLowerCase() });
+    if (!user) throw new NotFoundException('User not found');
+    if (user.isActive) throw new BadRequestException('Admin is already active');
+    user.isActive = true;
+    await user.save();
     return user;
   }
 }

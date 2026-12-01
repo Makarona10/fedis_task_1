@@ -12,7 +12,6 @@ import {
 import { ReservationsService } from './reservations.service';
 import { resObj } from 'src/common/helpers';
 import { AdminGuard } from 'src/auth/guards/admin.guard';
-import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import { Request } from 'express';
 import {
   GetAllReservationsDTO,
@@ -60,7 +59,7 @@ export class ReservationsController {
   }
 
   @Get('filter-by-date')
-  @UseGuards(JwtAuthGuard, AdminGuard)
+  @UseGuards(AdminGuard)
   async filterReservationsByDate(
     @Query() filters: FilterReservationsByDateDTO,
   ) {
