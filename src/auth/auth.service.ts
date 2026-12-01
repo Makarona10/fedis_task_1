@@ -44,7 +44,7 @@ export class AuthService {
     return {
       access_token: await this.jwtService.signAsync(payload),
       refresh_token: await this.jwtService.signAsync(payload, {
-        expiresIn: +process.env.JWT_REFRESH_EXPIRATION,
+        expiresIn: process.env.JWT_REFRESH_EXPIRATION,
       }),
     };
   }
@@ -78,9 +78,9 @@ export class AuthService {
     if (existingUser) {
       throw new BadRequestException('This email is already registered');
     }
-
+    
     const { hash } = await this.hashPassword(body.password);
-
+  
     const user = await this.userModel.create({
       ...body,
       password: hash,

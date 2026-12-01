@@ -1,0 +1,210 @@
+{
+  "info": {
+    "_postman_id": "98a500a8-cb0b-4dd3-b703-5a43e91fb4f6",
+    "name": "Fedis Task Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "27127796"
+  },
+  "item": [
+    {
+      "name": "auth",
+      "item": [
+        {
+          "name": "admin login",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/admin/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "admin",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Register",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "resources",
+      "item": [
+        {
+          "name": "admin",
+          "item": [
+            {
+              "name": "Get one resource",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": ""
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Get All",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMGFhYmYzMjUwNzYzN2Q5YTk3ZWUwNiIsImVtYWlsIjoiYWhtZWRuZXlzc2lAZ21haWwuY29tIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzk1ODYxNTM1LCJleHAiOjE3OTU4NjI0MzV9.z4LXWMtn_-JkI2cooPD743IuPhyE4rQu7mBOwcNXerQ"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/resources/admin/all",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "resources",
+                    "admin",
+                    "all"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Add resource",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMGFhYmYzMjUwNzYzN2Q5YTk3ZWUwNiIsImVtYWlsIjoiYWhtZWRuZXlzc2lAZ21haWwuY29tIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzk1ODYxNTM1LCJleHAiOjE3OTU4NjI0MzV9.z4LXWMtn_-JkI2cooPD743IuPhyE4rQu7mBOwcNXerQ"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"name\": \"A1\",\r\n    \"capacity\": 12,\r\n    \"type\": \"MEETING_ROOM\",\r\n    \"description\": \"A meeting room can take up to 12 person with medium size\",\r\n    \"operatingHours\": {\r\n        \"openTime\": \"08:00\",\r\n        \"closeTime\": \"15:30\"\r\n    }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/resources/admin/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "resources",
+                "admin",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search Resource",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "check availability",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "check slot availability",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Reservations",
+      "item": [
+        {
+          "name": "Create Reservation",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"resourceId\": \"6b0aaeae6b5aa28554b9c3fd\",\r\n    \"userId\": \"6b0aabf32507637d9a97ee06\",\r\n    \"from\": \"08:00\",\r\n    \"to\": \"09:00\",\r\n    \"date\": \"2026-05-11\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/reservations/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reservations",
+                ""
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "New Request",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": ""
+        }
+      },
+      "response": []
+    }
+  ]
+}

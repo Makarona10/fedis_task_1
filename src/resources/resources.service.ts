@@ -45,6 +45,22 @@ export class ResourcesService {
     return `${newHours.toString().padStart(2, '0')}:${newMinutes.toString().padStart(2, '0')}`;
   }
 
+  async lockResource(id: string) {
+    const updatedResource = await this.resourceModel.updateOne(
+      { _id: id, deleted: false, locked: false },
+      { $set: { locked: true } },
+    );
+    return !!updatedResource.matchedCount;
+  }
+
+  async unlockResource(id: string) {
+    const updatedResource = await this.resourceModel.updateOne(
+      { _id: id, deleted: false },
+      { $set: { locked: true } },
+    );
+    return;
+  }
+
   async getResource(id: string) {
     const resource = await this.resourceModel.findById({
       _id: id,

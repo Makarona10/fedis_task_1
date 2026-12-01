@@ -18,12 +18,11 @@ import * as path from 'path';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         privateKey: readFileSync(
-          path.join(process.cwd(), 'keys/private_rsa.pem'),
-          'utf-8',
+          path.join(process.cwd(), 'keys/private.pem')
         ),
         publicKey: readFileSync(
           path.join(process.cwd(), 'keys/public.pem'),
-          'utf-8',
+
         ),
         signOptions: {
           algorithm: 'RS256',

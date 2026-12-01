@@ -20,7 +20,6 @@ export class ReservationsCron {
     try {
       const currentDate = new Date().toISOString().slice(0, 10);
       const currentTime = new Date().toTimeString().slice(0, 5);
-      console.log(currentDate, currentTime);
       await this.reservationModel.updateMany(
         {
           endTime: { $lt: currentTime },

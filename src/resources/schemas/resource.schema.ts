@@ -48,6 +48,9 @@ export class Resource {
 
   @Prop({ type: Boolean, default: false, index: true, select: false })
   deleted: boolean;
+  
+  @Prop({ type: Boolean, default: false, select: false })
+  locked: boolean;
 
   createdAt: Date;
   updatedAt: Date;

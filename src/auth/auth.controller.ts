@@ -79,13 +79,6 @@ export class AuthController {
   @ApiResponse({
     status: 201,
     description: 'Admin registered successfully',
-    schema: {
-      example: {
-        statusCode: 201,
-        message: 'Admin Registered Successfully',
-        data: null,
-      },
-    },
   })
   @ApiResponse({
     status: 400,

@@ -34,26 +34,39 @@ export class ReservationsService {
       throw new BadRequestException('Please enter a valid timezone');
     if (isDatePast(day))
       throw new BadRequestException('Please enter a valid date');
-    const isSlotAvailable = (
-      await this.resourcesService.checkSlotAvailability(
-        resourceId,
-        day,
-        from,
-        to,
-      )
-    ).available;
-    if (!isSlotAvailable)
-      throw new BadRequestException('This slot is fully reserved');
+    const resource = await this.resourcesService.getResource(resourceId);
+    if (!resource) throw new NotFoundException("Resource doesn't exist");
+    for (let i = 0; i < 5; i++) {
+      if (!resource.locked) {
+        const resourceLocked = await this.resourcesService.lockResource(resourceId);
+        if (!resourceLocked)
+        {
+          setTimeout(() => {}, 50);
+          continue;
+        }
+        const isSlotAvailable = (
+          await this.resourcesService.checkSlotAvailability(
+            resourceId,
+            day,
+            from,
+            to,
+          )
+        ).available;
+        if (!isSlotAvailable)
+          throw new BadRequestException('This slot is fully reserved');
 
-    const reservation = await this.reservationModel.create({
-      user: userId,
-      startTime: from,
-      endTime: to,
-      resource: resourceId,
-      date: day,
-    });
-
-    return reservation;
+        await this.reservationModel.create({
+          user: userId,
+          startTime: from,
+          endTime: to,
+          resource: resourceId,
+          date: day,
+        });
+        await this.resourcesService.unlockResource(resourceId);
+        return;
+      }
+    }
+    throw new BadRequestException('Could not create reservation, please try again');
   }
 
   async getAllReservations(page: number = 1) {
