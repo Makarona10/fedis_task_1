@@ -1,0 +1,31 @@
+services:
+  server:
+    build: .
+    volumes:
+      - .:/usr/app
+    env_file:
+      - .env
+    environment:
+      - mongodb://mongo:27017/Fedis_Task
+    container_name: fedis_task_1
+    ports:
+      - '3000:3000'
+    depends_on:
+      - mongo
+  mongo:
+    image: mongo:latest
+    container_name: mongodb
+    ports:
+      - '27018:27017'
+    volumes:
+      # need to ask about it
+      - db:/data/db
+      - configdb:/data/configdb
+      - mongot:/data/mongot
+networks:
+  task_network:
+    name: fedis_task_1
+volumes:
+  db:
+  mongot:
+  configdb:

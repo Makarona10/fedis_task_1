@@ -56,7 +56,7 @@ export class ResourcesService {
   async unlockResource(id: string) {
     const updatedResource = await this.resourceModel.updateOne(
       { _id: id, deleted: false },
-      { $set: { locked: true } },
+      { $set: { locked: false } },
     );
     return;
   }
@@ -157,6 +157,7 @@ export class ResourcesService {
 
   async checkAvailability(resourceId: string, day: string) {
     const resource = await this.getResource(resourceId);
+    console.log(day);
     if (!resource) return new BadRequestException("Resource doesn't exist");
     if (isDatePast(day))
       throw new BadRequestException('Please enter a valid date');

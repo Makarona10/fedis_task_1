@@ -36,11 +36,13 @@ export class ReservationsService {
       throw new BadRequestException('Please enter a valid date');
     const resource = await this.resourcesService.getResource(resourceId);
     if (!resource) throw new NotFoundException("Resource doesn't exist");
+    if (!resource.canReserve)
+      throw new BadRequestException('This resource cannot be reserved at the meantime');
     for (let i = 0; i < 5; i++) {
       if (!resource.locked) {
-        const resourceLocked = await this.resourcesService.lockResource(resourceId);
-        if (!resourceLocked)
-        {
+        const resourceLocked =
+          await this.resourcesService.lockResource(resourceId);
+        if (!resourceLocked) {
           setTimeout(() => {}, 50);
           continue;
         }
@@ -52,9 +54,10 @@ export class ReservationsService {
             to,
           )
         ).available;
-        if (!isSlotAvailable)
+        if (!isSlotAvailable) {
+          await this.resourcesService.unlockResource(resourceId);
           throw new BadRequestException('This slot is fully reserved');
-
+        }
         await this.reservationModel.create({
           user: userId,
           startTime: from,
@@ -66,7 +69,9 @@ export class ReservationsService {
         return;
       }
     }
-    throw new BadRequestException('Could not create reservation, please try again');
+    throw new BadRequestException(
+      'Could not create reservation, please try again',
+    );
   }
 
   async getAllReservations(page: number = 1) {

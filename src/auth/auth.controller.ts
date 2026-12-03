@@ -25,6 +25,7 @@ import {
   ApiResponse,
   ApiProperty,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 
 class LoginResponseDto {
   @ApiProperty()
@@ -93,6 +94,7 @@ export class AuthController {
     return resObj(201, 'Admin Registered Successfully', result);
   }
 
+  @Throttle({ default: { ttl: 60000, limit: 5 } })
   @Post('login')
   @UseGuards(LocalAuthGuard)
   @HttpCode(200)
@@ -111,6 +113,7 @@ export class AuthController {
     return resObj(200, 'Login successfully', response);
   }
 
+  @Throttle({ default: { ttl: 60000, limit: 3 } })
   @Post('admin/login')
   @UseGuards(LocalAuthGuard)
   @HttpCode(200)

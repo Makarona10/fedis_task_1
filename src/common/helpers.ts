@@ -39,40 +39,60 @@ export const isDurationValid = (start: string, end: string): boolean => {
 };
 
 export const isDateValid = (dateStr: string): boolean => {
-  if (typeof dateStr !== 'string') return false;
+  if (typeof dateStr !== "string") return false;
 
-  const parts = dateStr.split('-');
+  const parts = dateStr.split("-");
 
-  if (
-    parts.length !== 3 ||
-    parts[0].length !== 4 ||
-    parts[1].length !== 2 ||
-    parts[2].length !== 2
-  ) {
-    return false;
+  if (parts.length !== 3) return false;
+
+  const yearStr = parts[0];
+  const monthStr = parts[1];
+  const dayStr = parts[2];
+
+  if (yearStr.length !== 4) return false;
+  if (monthStr.length !== 2) return false;
+  if (dayStr.length !== 2) return false;
+
+  if (Number.isNaN(Number(yearStr))) return false;
+  if (Number.isNaN(Number(monthStr))) return false;
+  if (Number.isNaN(Number(dayStr))) return false;
+
+  if (monthStr < "01" || monthStr > "12") return false;
+
+  const month = Number(monthStr);
+  const day = Number(dayStr);
+  const year = Number(yearStr);
+
+  const daysInMonth: { [key: number]: number } = {
+    1: 31,
+    2: 28,
+    3: 31,
+    4: 30,
+    5: 31,
+    6: 30,
+    7: 31,
+    8: 31,
+    9: 30,
+    10: 31,
+    11: 30,
+    12: 31,
+  };
+
+  const isLeapYear =
+    (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+
+  if (isLeapYear) {
+    daysInMonth[2] = 29;
   }
 
-  const [year, month, day] = parts.map(Number);
+  if (day < 1 || day > daysInMonth[month]) return false;
 
-  if (
-    !Number.isInteger(year) ||
-    !Number.isInteger(month) ||
-    !Number.isInteger(day)
-  ) {
-    return false;
-  }
-
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return (
-    date.getUTCFullYear() === year &&
-    date.getUTCMonth() === month - 1 &&
-    date.getUTCDate() === day
-  );
+  return true;
 };
 
 export const isDatePast = (dateStr: string): boolean => {
   if (!isDateValid(dateStr)) {
-    return false;
+    return true;
   }
   const todayStr = new Date().toISOString().slice(0, 10).toString();
   return dateStr < todayStr;

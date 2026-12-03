@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   Param,
   Patch,
   Post,
@@ -20,12 +21,24 @@ import {
   CreateReservationDTO,
 } from './dto/reservations.dto';
 import { Payload } from 'src/auth/interfaces/payload.interface';
+import { LocalAuthGuard } from 'src/auth/guards/jwt-local.guard';
+import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 
 @Controller('reservations')
 export class ReservationsController {
   constructor(private readonly reservationsService: ReservationsService) {}
 
   @Get('all')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Retrieve all reservations to an admin' })
+  @ApiResponse({
+    status: 200,
+    description: 'Returns a page of reservations',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Returns unauthorized error to unauthorized users',
+  })
   @UseGuards(AdminGuard)
   async getAllReservations(@Query() filters: GetAllReservationsDTO) {
     const reservations = await this.reservationsService.getAllReservations(
@@ -35,6 +48,18 @@ export class ReservationsController {
   }
 
   @Get('me')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Retrieve reservations belongs to authenticated user',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Returns a page of user reservations',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Returns unauthorized error to unauthorized users',
+  })
   async getUserReservations(
     @Req() req: Request & { user: { id: string } },
     @Query('page') page: number = 1,
@@ -52,6 +77,18 @@ export class ReservationsController {
 
   @Get('filter')
   @UseGuards(AdminGuard)
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Retrieves filtered reservations belonging to authenticated user',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Returns a page of filtered user reservations',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Returns unauthorized error to unauthorized users',
+  })
   async filterReservationsByStatus(@Query() filters: FilterReservationsDTO) {
     const reservations =
       await this.reservationsService.filterReservationsByStatus(filters);
@@ -60,6 +97,19 @@ export class ReservationsController {
 
   @Get('filter-by-date')
   @UseGuards(AdminGuard)
+  @HttpCode(200)
+  @ApiOperation({
+    summary:
+      'Retrieves reservations belonging to authenticated user in a specific date range',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Returns a page of user reservations in a specific date range',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Returns unauthorized error to unauthorized users',
+  })
   async filterReservationsByDate(
     @Query() filters: FilterReservationsByDateDTO,
   ) {
@@ -73,6 +123,20 @@ export class ReservationsController {
   }
 
   @Patch('cancel/:id')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Cancel a user reservation' })
+  @ApiResponse({
+    status: 200,
+    description: 'Reservation cancelled successfully',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Returns unauthorized error to unauthorized users',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Returns not found error if reservation does not exist',
+  })
   async cancelReservation(
     @Param('id') id: string,
     @Req() req: Request & { user: { id: string } },
@@ -85,6 +149,16 @@ export class ReservationsController {
   }
 
   @Post()
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Cancel a user reservation' })
+  @ApiResponse({
+    status: 201,
+    description: 'Reservation created successfully',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Returns unauthorized error to unauthorized users',
+  })
   async createReservation(
     @Req() request: Request,
     @Body() body: CreateReservationDTO,
@@ -98,6 +172,16 @@ export class ReservationsController {
   }
 
   @Get(':id')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Retrieve details of a user reservation' })
+  @ApiResponse({
+    status: 201,
+    description: 'Reservation retrieved successfully',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Returns unauthorized error to unauthorized users',
+  })
   async getReservationDetails(@Param('id') id: string) {
     const reservation =
       await this.reservationsService.getReservationDetails(id);
